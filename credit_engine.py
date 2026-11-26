@@ -67,9 +67,8 @@ def formatear_df_vista(input_df: pd.DataFrame) -> pd.DataFrame:
     """Genera una copia legible en español para mostrar el perfil en la UI."""
     df_vista = input_df[FEATURE_COLUMNS].copy()
     df_vista.columns = COLUMNAS_VISTA
-    df_vista["Motivo del Préstamo"] = (
-        df_vista["Motivo del Préstamo"].map(TRADUCCION_INVERSA).fillna(df_vista["Motivo del Préstamo"])
-    )
+    motivo = df_vista["Motivo del Préstamo"]
+    df_vista["Motivo del Préstamo"] = motivo.map(TRADUCCION_INVERSA).fillna(motivo)
     return df_vista
 
 
