@@ -203,7 +203,9 @@ if st.button("🚀 Evaluar Solicitud"):
     st.progress(min(max(probability, 0.0), 1.0))
 
     if probability > 0.5:
-        st.warning("El modelo sugiere que el solicitante tiene un perfil de alto riesgo financiero.")
+        st.warning(
+            "El modelo sugiere que el solicitante tiene un perfil de alto riesgo financiero."
+        )
     else:
         st.info("El solicitante presenta un perfil compatible con las políticas de aprobación.")
 
