@@ -186,18 +186,17 @@ if st.button("🚀 Evaluar Solicitud"):
             loan_int_rate=float(input_df["loan_int_rate"].iloc[0]),
             probability=probability,
         )
-        if valor_esperado > 0:
+        if valor_esperado >= 0:
             st.metric(
-                label="Retorno Estadístico Esperado",
-                value=f"${valor_esperado:,.2f} USD",
+                label="Retorno Esperado (USD)",
+                value=f"${valor_esperado:,.2f}",
                 delta="Rentable",
             )
         else:
             st.metric(
-                label="Retorno Estadístico Esperado",
-                value=f"${valor_esperado:,.2f} USD",
-                delta="Pérdida",
-                delta_color="inverse",
+                label="Retorno Esperado (USD)",
+                value=f"-${abs(valor_esperado):,.2f}",
+                delta="-Pérdida",
             )
 
     st.progress(min(max(probability, 0.0), 1.0))
