@@ -22,6 +22,9 @@ from credit_engine import (
     validar_perfil_crediticio,
 )
 
+DATASET_ID = "riesgo_crediticio"
+TABLE_ID = "historial_predicciones"
+FULL_TABLE_ID = f"{DATASET_ID}.{TABLE_ID}"
 ADMIN_HISTORY_LIMIT = 1000
 MAX_BQ_BYTES_BILLED = 100 * 1024 * 1024  # 100 MB (control FinOps)
 
