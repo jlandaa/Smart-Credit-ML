@@ -63,7 +63,6 @@ El núcleo de la aplicación está estructurado como un **Pipeline *End-to-End**
  ┣ 📜 smartcredit_ml.py            # Script reproducible de entrenamiento del pipeline XGBoost
  ┣ 📜 smartcredit_model_landa.pkl  # Artefacto del pipeline entrenado
  ┣ 📜 credit_risk_dataset.csv      # Dataset histórico de riesgo crediticio
- ┣ 📜 check_db.py                  # Utilidad parametrizada para inspección de base local
  ┣ 📜 pyproject.toml               # Configuración de Ruff y Pytest
  ┣ 📜 requirements.txt             # Dependencias del proyecto
  ┣ 📜 LICENSE                      # Licencia MIT
