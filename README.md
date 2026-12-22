@@ -23,28 +23,26 @@ Las evaluaciones productivas se persisten con timestamps UTC en **Google BigQuer
 ## 🧠 Arquitectura del Sistema
 
 ```mermaid
-flowchart LR
-    subgraph UI ["1. Interfaz y Reglas (Streamlit)"]
-        direction TB
-        INPUT["Perfil Solicitante<br/>app.py"] --> VAL["Validación Dura +<br/>Alertas OOD (p99)<br/>credit_engine.py"]
+flowchart TB
+    subgraph UI ["1. Interfaz y Validación (Streamlit)"]
+        direction LR
+        INPUT["Perfil Solicitante<br/>app.py"] --> VAL["Validación Dura<br/>credit_engine.py"] --> OOD["Alertas OOD (p99)<br/>Revisión manual"]
     end
 
-    subgraph ML ["2. Inferencia y Explicabilidad"]
-        direction TB
+    subgraph ML ["2. Inferencia y Explicabilidad (ML / XAI)"]
+        direction LR
         PIPE["Pipeline .pkl<br/>Imputer + Scaler + OHE<br/>XGBoost (spw=4)"] --> OUT["Prob. Mora +<br/>Valor Esperado (USD)"]
         PIPE --> XAI["SHAP Waterfall +<br/>NLG Determinista"]
     end
 
-    subgraph CLOUD ["3. Persistencia y BI"]
-        direction TB
-        MODE{{"¿Modo<br/>Simulación?"}}
-        MODE -->|"No (Prod)"| BQ[("BigQuery<br/>historial_predicciones")]
-        BQ --> LOOKER(["Dashboard<br/>Looker Studio"])
+    subgraph CLOUD ["3. Persistencia y BI (GCP)"]
+        direction LR
+        MODE{{"¿Modo<br/>Simulación?"}} -->|"No (Prod)"| BQ[("BigQuery<br/>historial_predicciones")] --> LOOKER(["Dashboard<br/>Looker Studio"])
         MODE -.->|"Sí (Test)"| SKIP["Sin escritura<br/>en Cloud"]
     end
 
-    VAL --> PIPE
-    OUT --> MODE
+    UI -->|"Perfil validado"| ML
+    ML -->|"Score + Registro UTC"| CLOUD
 
     classDef uiStyle fill:#dbeafe,stroke:#1f6feb,stroke-width:2px,color:#111827
     classDef mlStyle fill:#dcfce7,stroke:#16a34a,stroke-width:2px,color:#111827
@@ -53,12 +51,13 @@ flowchart LR
     classDef cloudStyle fill:#ffedd5,stroke:#ea580c,stroke-width:2px,color:#111827
     classDef skipStyle fill:#f1f5f9,stroke:#64748b,stroke-width:2px,color:#111827
 
-    class INPUT,VAL uiStyle
+    class INPUT,VAL,OOD uiStyle
     class PIPE,OUT mlStyle
     class XAI xaiStyle
     class MODE gateStyle
     class BQ,LOOKER cloudStyle
     class SKIP skipStyle
+
 ```
 
 1. **Capa de Validación y Monitoreo (`credit_engine.py`):** Reglas de negocio duras (`validar_perfil_crediticio`) y alertas OOD por umbrales fijos del percentil 99 histórico (`detectar_alertas_ood`) antes de ejecutar la inferencia.
