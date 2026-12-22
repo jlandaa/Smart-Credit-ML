@@ -1,4 +1,4 @@
-from datetime import datetime
+from datetime import UTC, datetime
 
 import pandas as pd
 
@@ -154,7 +154,7 @@ def construir_registro_auditoria(
 ) -> dict[str, object]:
     """Armado estructurado del registro de auditoría para BigQuery y Looker."""
     return {
-        "fecha_evaluacion": fecha_evaluacion or datetime.now(),
+        "fecha_evaluacion": fecha_evaluacion or datetime.now(UTC),
         "edad": int(input_df["person_age"].iloc[0]),
         "ingreso_anual": float(input_df["person_income"].iloc[0]),
         "antiguedad_laboral": int(input_df["person_emp_length"].iloc[0]),
