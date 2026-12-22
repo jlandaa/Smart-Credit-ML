@@ -30,8 +30,10 @@ def entrenar_modelo(
     df = pd.read_csv(ruta_csv)
     print("Dataset cargado con éxito.")
 
-    # Eliminamos outliers extremos de edad y antigüedad laboral
-    df = df[(df["person_age"] < 95) & (df["person_emp_length"] < 60)]
+    # Eliminamos outliers extremos preservando NaN para que actúe el SimpleImputer
+    edad_valida = df["person_age"] < 95
+    antiguedad_valida = df["person_emp_length"].isna() | (df["person_emp_length"] < 60)
+    df = df[edad_valida & antiguedad_valida]
     print(f"Dataset limpio: {len(df)} registros.")
 
     X = df[FEATURE_COLUMNS]
