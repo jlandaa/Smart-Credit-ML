@@ -83,7 +83,7 @@ La aplicación está desplegada y accesible públicamente. Las evaluaciones fuer
 1. **Clonar el repositorio e ingresar a la carpeta:**
 
 ```bash
-git clone [https://github.com/jlandaa/Smart-Credit-ML](https://github.com/jlandaa/Smart-Credit-ML)
+git clone https://github.com/jlandaa/Smart-Credit-ML
 cd Smart-Credit-ML
 ```
 
@@ -113,5 +113,6 @@ pytest -v
 
 ---
 
-👨‍💻 **Juan Manuel Landa** — *Computer Engineer | Data Analyst & BI Consultant*  
-🔗 [LinkedIn](https://ar.linkedin.com/in/juan-manuel-landa/en) • 🌐 [Portfolio](https://juan-manuel-landa.netlify.app/) • ✉️ [Contacto](mailto:jmlanda93@gmail.com)
+👨‍💻 **Juan Manuel Landa** — *Computer Engineer | Data & Analytics Engineer (BI & AI)* 
+
+🔗 [LinkedIn](https://www.linkedin.com/in/juan-manuel-landa/) • 🌐 [Portfolio](https://juan-manuel-landa.netlify.app/) • ✉️ [Contacto](mailto:juanmanuel93@duck.com)
