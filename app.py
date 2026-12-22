@@ -25,6 +25,11 @@ from credit_engine import (
 DATASET_ID = "riesgo_crediticio"
 TABLE_ID = "historial_predicciones"
 FULL_TABLE_ID = f"{DATASET_ID}.{TABLE_ID}"
+DATASET_ID = "riesgo_crediticio"
+TABLE_ID = "historial_predicciones"
+FULL_TABLE_ID = f"{DATASET_ID}.{TABLE_ID}"
+ADMIN_HISTORY_LIMIT = 1000
+MAX_BQ_BYTES_BILLED = 100 * 1024 * 1024  # 100 MB (control FinOps)
 
 # 1. Configuración de la página (siempre primer comando de Streamlit)
 st.set_page_config(
@@ -269,7 +274,7 @@ if st.button("🚀 Evaluar Solicitud"):
 
 # Pie de página profesional
 st.sidebar.markdown("---")
-st.sidebar.info("Desarrollado por Juan Manuel Landa\nIngeniero en Computación")
+st.sidebar.info("Desarrollado por Juan Manuel Landa\nIngeniero en Informática | JML Data & AI")
 
 # Panel de administración
 password_admin = st.sidebar.text_input("🔑 Contraseña Admin", type="password")
@@ -285,10 +290,19 @@ if admin_secret and hmac.compare_digest(password_admin, admin_secret):
         st.warning("Credenciales de BigQuery no disponibles en este entorno.")
     else:
         try:
-            query = f"SELECT * FROM `{PROJECT_ID}.{FULL_TABLE_ID}` ORDER BY fecha_evaluacion DESC"
-            df_historial = pandas_gbq.read_gbq(query, project_id=PROJECT_ID, credentials=creds)
+            query = (
+                f"SELECT * FROM `{PROJECT_ID}.{FULL_TABLE_ID}` "
+                f"ORDER BY fecha_evaluacion DESC LIMIT {ADMIN_HISTORY_LIMIT}"
+            )
+            bq_config = {"query": {"maximumBytesBilled": str(MAX_BQ_BYTES_BILLED)}}
+            df_historial = pandas_gbq.read_gbq(
+                query,
+                project_id=PROJECT_ID,
+                credentials=creds,
+                configuration=bq_config,
+            )
 
-            st.write(f"**Total de evaluaciones registradas:** {len(df_historial)}")
+            st.write(f"**Registros:** {len(df_historial)} (límite: {ADMIN_HISTORY_LIMIT})")
             st.dataframe(df_historial)
 
             st.download_button(
@@ -302,8 +316,14 @@ if admin_secret and hmac.compare_digest(password_admin, admin_secret):
 
         st.divider()
         st.write("### ⚠️ Zona de Peligro")
+        confirmar_borrado = st.checkbox(
+            "Confirmo que deseo eliminar permanentemente el historial de BigQuery."
+        )
 
-        if st.button("🗑️ Borrar todos los registros de prueba"):
+        if st.button(
+            "🗑️ Borrar todos los registros de prueba",
+            disabled=not confirmar_borrado,
+        ):
             try:
                 client = bigquery.Client(credentials=creds, project=PROJECT_ID)
                 client.delete_table(FULL_TABLE_ID, not_found_ok=True)
