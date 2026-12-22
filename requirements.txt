@@ -4,7 +4,6 @@ numpy
 xgboost==3.2.0
 scikit-learn==1.6.1
 joblib==1.5.3
-SQLAlchemy
 pandas-gbq
 google-cloud-bigquery
 shap
