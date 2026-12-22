@@ -36,9 +36,10 @@ flowchart TB
     end
 
     subgraph CLOUD ["3. Persistencia y BI (GCP)"]
-        direction LR
-        MODE{{"¿Simulación?"}} -->|"No"| BQ[("BigQuery<br/>Auditoría")] --> LOOKER(["Looker<br/>Studio"])
-        MODE -.->|"Sí"| SKIP["Sin escritura<br/>en Cloud"]
+        direction TB
+        MODE(["¿Modo Simulación?"])
+        MODE -.->|"Sí (Test)"| SKIP["Sin escritura<br/>en Cloud"]
+        MODE -->|"No (Prod)"| BQ[("BigQuery<br/>Auditoría")] --> LOOKER(["Looker Studio"])
     end
 
     UI -->|"Perfil validado"| ML
