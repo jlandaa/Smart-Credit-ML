@@ -115,7 +115,7 @@ La aplicación está desplegada en Streamlit Community Cloud. Las evaluaciones c
 1. **Clonar el repositorio e ingresar a la carpeta:**
 
 ```bash
-git clone [https://github.com/jlandaa/Smart-Credit-ML.git](https://github.com/jlandaa/Smart-Credit-ML.git)
+git clone https://github.com/jlandaa/Smart-Credit-ML.git
 cd Smart-Credit-ML
 ```
 
