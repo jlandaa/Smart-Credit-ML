@@ -1,70 +1,103 @@
 # 🏦 Smart-Credit-ML: Predictive Credit Risk Scoring
 
 [![CI Quality](https://github.com/jlandaa/Smart-Credit-ML/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/jlandaa/Smart-Credit-ML/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/jlandaa/Smart-Credit-ML?color=blue&label=Release)](https://github.com/jlandaa/Smart-Credit-ML/releases/latest)
 [![Streamlit App](https://static.streamlit.io/badges/streamlit_badge_black_white.svg)](https://jml-smartcredit-ml.streamlit.app/)
-[![Python](https://img.shields.io/badge/Python-3776AB?style=for-the-badge&logo=python&logoColor=white)](https://www.python.org/)
+
+[![Python](https://img.shields.io/badge/Python-3.12-3776AB?style=for-the-badge&logo=python&logoColor=white)](https://www.python.org/)
 [![XGBoost](https://img.shields.io/badge/XGBoost-179331?style=for-the-badge&logo=xgboost&logoColor=white)](https://xgboost.ai/)
+[![Scikit-Learn](https://img.shields.io/badge/Scikit--Learn-F7931E?style=for-the-badge&logo=scikitlearn&logoColor=white)](https://scikit-learn.org/)
 [![Google BigQuery](https://img.shields.io/badge/Google_BigQuery-669DF6?style=for-the-badge&logo=google-cloud&logoColor=white)](https://cloud.google.com/bigquery)
 [![Looker Studio](https://img.shields.io/badge/Looker_Studio-4285F4?style=for-the-badge&logo=looker&logoColor=white)](https://lookerstudio.google.com/)
+[![Pytest](https://img.shields.io/badge/Pytest-0A9EDC?style=for-the-badge&logo=pytest&logoColor=white)](https://docs.pytest.org/)
+[![Ruff](https://img.shields.io/badge/Ruff-261230?style=for-the-badge&logo=ruff&logoColor=D7FF64)](https://docs.astral.sh/ruff/)
 
 ## 📌 Descripción del Proyecto
 
-Smart-Credit-ML es una solución integral de Scoring de Riesgo Crediticio que transforma probabilidades estadísticas en decisiones de negocio claras. A diferencia de un modelo predictivo tradicional, esta plataforma automatiza el proceso de evaluación incorporando capas de explicabilidad algorítmica (XAI), monitoreo preventivo de datos (MLOps) y generación de lenguaje natural (NLG).
+**Smart-Credit-ML** es una solución *End-to-End* de Scoring de Riesgo Crediticio que transforma probabilidades estadísticas en decisiones de negocio auditables. Además de predecir la probabilidad de incumplimiento (*Default*) con un pipeline **XGBoost**, calcula el retorno financiero esperado en USD, incorpora alertas *Out-of-Distribution* (OOD), explica cada decisión a nivel variable con **SHAP** y genera un resumen ejecutivo determinista (NLG).
 
-El sistema no solo predice la probabilidad de incumplimiento de pago (*Default*) basándose en el perfil financiero y demográfico del solicitante, sino que calcula el impacto financiero esperado en dólares y traduce la salida del modelo en un resumen ejecutivo legible.
+Las evaluaciones productivas se persisten con timestamps UTC en **Google BigQuery** para alimentar un tablero gerencial en **Looker Studio**, manteniendo un **Modo Simulación** para pruebas sin alterar las métricas de negocio.
 
-Este proyecto demuestra un ciclo de vida de datos *End-to-End*: desde el entrenamiento y serialización del pipeline (`XGBoost`), pasando por la detección de *Data Drift*, el desacoplamiento de la lógica de negocio con pruebas automatizadas en CI y la persistencia en **Google BigQuery**, hasta el despliegue de una aplicación web interactiva conectada a **Looker Studio**.
-
-## ✨ Características Destacadas
-
-* **MLOps (Data Drift Detection):** Incorpora un sistema de monitoreo *Out-of-Distribution* (OOD). Si un solicitante presenta valores que superan el percentil 99 de la distribución histórica, la app dispara una alerta de riesgo por operar fuera del rango habitual del modelo.
-* **Explainable AI (XAI) con SHAP:** Desglosa cada predicción mediante gráficos de cascada (*Waterfall plots*) con `TreeExplainer` cacheado, mostrando exactamente cuánto sumó o restó cada variable a la probabilidad final.
-* **Asistente Narrativo (NLG Determinista):** Traduce los resultados técnicos a lenguaje de negocio mediante un resumen ejecutivo que identifica la principal fortaleza y precaución del solicitante.
-* **Análisis de Valor Esperado:** Calcula el retorno estadístico esperado en USD cruzando la probabilidad de mora con la tasa de interés y el monto del préstamo.
-* **Cloud Data Pipeline & Modo Simulación:** Persistencia automática de evaluaciones en **Google BigQuery** con degradación segura si no hay credenciales configuradas, más un **Modo Simulación** para realizar pruebas sin alterar las métricas de Looker Studio.
-* **Arquitectura Desacoplada & CI/CD:** Lógica pura de validación, cálculo financiero y NLG aislada en `credit_engine.py`, validada automáticamente en **GitHub Actions** con `Ruff` y `Pytest` (incluyendo *smoke tests* de inferencia sobre el modelo `.pkl` y SHAP).
-
-## 🛠️ Stack Tecnológico
-
-* **Machine Learning & XAI:** Python 3.12+, XGBoost, Scikit-learn, **SHAP**.
-* **Data Engineering:** **Google BigQuery** (`pandas-gbq`), Pandas, NumPy.
-* **Visualización & BI:** **Looker Studio**, Matplotlib, Streamlit.
-* **Calidad & CI/CD:** GitHub Actions, **Ruff** (linter & formatter), **Pytest**.
-* **Despliegue:** Streamlit Community Cloud.
-
-## 📊 Dashboard Gerencial
-
-Las predicciones realizadas en modo productivo se centralizan en un tablero de control para el monitoreo de KPIs de riesgo:
-
-👉 **[Ver Dashboard en Looker Studio](https://lookerstudio.google.com/reporting/c48718c7-f0a5-4672-82bf-bdd38e346c76/page/BenrF)**
+🔗 **[Acceder a la Aplicación Web (Streamlit)](https://jml-smartcredit-ml.streamlit.app/)** • 📊 **[Ver Dashboard en Looker Studio](https://lookerstudio.google.com/reporting/c48718c7-f0a5-4672-82bf-bdd38e346c76/page/BenrF)**
 
 ## 🧠 Arquitectura del Sistema
 
-El núcleo de la aplicación está estructurado como un **Pipeline *End-to-End*** con separación clara de responsabilidades:
+```mermaid
+flowchart LR
+    subgraph UI ["1. Interfaz y Reglas (Streamlit)"]
+        direction TB
+        INPUT["Perfil Solicitante<br/>app.py"] --> VAL["Validación Dura +<br/>Alertas OOD (p99)<br/>credit_engine.py"]
+    end
 
-1. **Capa de Validación y Monitoreo (`credit_engine.py`):** Reglas de negocio duras (`validar_perfil_crediticio`) y detección de anomalías estadísticas (*Data Drift / OOD*) antes de ejecutar la inferencia.
-2. **Pipeline de Preprocesamiento (`smartcredit_ml.py`):** Construido con Scikit-learn para evitar *Data Leakage* en producción. Incluye imputación (`SimpleImputer`), escalado numérico (`StandardScaler`) y codificación categórica (`OneHotEncoder`).
-3. **Motor Predictivo (`XGBoost`):** Clasificador optimizado con `scale_pos_weight` para priorizar la detección de riesgo en un dataset desbalanceado.
-4. **Capa de Explicabilidad (XAI & NLG):**
-   * **Auditoría Matemática:** Integración con **SHAP** (`TreeExplainer`) para medir el aporte individual de cada variable.
-   * **Traducción a Negocio:** Motor determinista de **NLG** que redacta el resumen ejecutivo con el impacto financiero esperado.
-5. **Capa de Interfaz y Persistencia (`app.py` + BigQuery):** Interfaz interactiva en Streamlit con conexión vía *Service Account* a **Google BigQuery**, alimentando el tablero en Looker Studio.
+    subgraph ML ["2. Inferencia y Explicabilidad"]
+        direction TB
+        PIPE["Pipeline .pkl<br/>Imputer + Scaler + OHE<br/>XGBoost (spw=4)"] --> OUT["Prob. Mora +<br/>Valor Esperado (USD)"]
+        PIPE --> XAI["SHAP Waterfall +<br/>NLG Determinista"]
+    end
+
+    subgraph CLOUD ["3. Persistencia y BI"]
+        direction TB
+        MODE{{"¿Modo<br/>Simulación?"}}
+        MODE -->|"No (Prod)"| BQ[("BigQuery<br/>historial_predicciones")]
+        BQ --> LOOKER(["Dashboard<br/>Looker Studio"])
+        MODE -.->|"Sí (Test)"| SKIP["Sin escritura<br/>en Cloud"]
+    end
+
+    VAL --> PIPE
+    OUT --> MODE
+
+    classDef uiStyle fill:#dbeafe,stroke:#1f6feb,stroke-width:2px,color:#111827
+    classDef mlStyle fill:#dcfce7,stroke:#16a34a,stroke-width:2px,color:#111827
+    classDef xaiStyle fill:#ede9fe,stroke:#7c3aed,stroke-width:2px,color:#111827
+    classDef gateStyle fill:#fef3c7,stroke:#d97706,stroke-width:2px,color:#111827
+    classDef cloudStyle fill:#ffedd5,stroke:#ea580c,stroke-width:2px,color:#111827
+    classDef skipStyle fill:#f1f5f9,stroke:#64748b,stroke-width:2px,color:#111827
+
+    class INPUT,VAL uiStyle
+    class PIPE,OUT mlStyle
+    class XAI xaiStyle
+    class MODE gateStyle
+    class BQ,LOOKER cloudStyle
+    class SKIP skipStyle
+```
+
+1. **Capa de Validación y Monitoreo (`credit_engine.py`):** Reglas de negocio duras (`validar_perfil_crediticio`) y alertas OOD por umbrales fijos del percentil 99 histórico (`detectar_alertas_ood`) antes de ejecutar la inferencia.
+2. **Pipeline de Preprocesamiento (`smartcredit_ml.py`):** `ColumnTransformer` + `Pipeline` de Scikit-Learn con `SimpleImputer(strategy="median")`, `StandardScaler` y `OneHotEncoder(handle_unknown="ignore")`, preservando valores nulos en el filtro de outliers para que el imputador actúe de forma consistente.
+3. **Motor Predictivo (`XGBoost`):** Clasificador entrenado con `scale_pos_weight=4` y dependencias pineadas (`xgboost==3.2.0`, `scikit-learn==1.6.1`, `joblib==1.5.3`) para garantizar reproducibilidad en inferencia.
+4. **Explicabilidad y Valor Esperado (XAI & NLG):** Gráficos de cascada con `shap.TreeExplainer` cacheado, cálculo de impacto financiero esperado en USD y motor determinista de lenguaje natural.
+5. **Interfaz, Seguridad y Persistencia (`app.py` + BigQuery):** App en Streamlit con degradación segura sin credenciales locales, persistencia en **Google BigQuery** (timestamps UTC) hacia **Looker Studio**, y panel Admin protegido con `hmac.compare_digest`, límite de lectura (`LIMIT 1000`), tope FinOps de **100 MB** (`maximumBytesBilled`) y confirmación explícita antes de vaciar la tabla.
+
+## 🎯 Decisiones Técnicas y Trade-offs
+
+* **Pipeline anti-leakage serializado:** Encapsular todo el preprocesamiento dentro de `smartcredit_model_landa.pkl` elimina el desfasaje entrenamiento/inferencia (*training-serving skew*) y evita *data leakage* en la imputación y el escalado.
+* **`scale_pos_weight=4` y Valor Esperado conservador:** Ponderar la clase minoritaria prioriza la detección de casos de mora (*recall*). Al consumir la probabilidad directa del modelo sin calibración posterior, el **Retorno Esperado en USD** funciona intencionalmente como una estimación conservadora ajustada por riesgo.
+* **NLG determinista + SHAP cacheado frente a un LLM externo:** Generar el resumen ejecutivo mediante reglas explícitas junto con `TreeExplainer` cacheado (`@st.cache_resource`) asegura **latencia mínima, costo cero por consulta y auditabilidad 100% determinista**, sin riesgo de alucinaciones en reportes crediticios.
+* **Monitoreo OOD preventivo y control FinOps:** Se implementaron umbrales fijos del percentil 99 histórico (`UMBRALES_OOD`) como primera barrera en tiempo real ante perfiles atípicos, combinados con `Modo Simulación` por defecto y tope de **100 MB** por consulta en el panel de BigQuery.
+
+## ✨ Características Destacadas
+
+* **Alertas OOD (Percentil 99 histórico):** Detecta ingresos, montos, tasas o antigüedades laborales atípicas y sugiere revisión manual cuando el perfil cae fuera de la distribución base.
+* **Explainable AI (SHAP Waterfall):** Desglosa matemáticamente cuánto empujó cada variable hacia la aprobación o el rechazo.
+* **Asistente Narrativo (NLG) + Valor Esperado:** Traduce el resultado a un resumen ejecutivo con fortaleza principal, factor de alerta y retorno esperado en USD.
+* **Cloud Pipeline & Modo Simulación:** Persistencia en **Google BigQuery** con degradación segura si no existe `.streamlit/secrets.toml` y *toggle* de simulación para no contaminar Looker Studio.
+* **Arquitectura Desacoplada & CI/CD:** Lógica pura en `credit_engine.py` cubierta por **12 casos automatizados en Pytest** y linting/formato en **Ruff** mediante GitHub Actions (`ci.yml`).
 
 ## 📂 Estructura del Repositorio
 
 ```text
 📦 Smart-Credit-ML
  ┣ 📂 .github/workflows
- ┃ ┗ 📜 ci.yml                     # Pipeline de CI (Ruff check/format + Pytest)
+ ┃ ┗ 📜 ci.yml                     # Pipeline de CI (Ruff check/format + Pytest en Python 3.12)
  ┣ 📂 tests
- ┃ ┗ 📜 test_smartcredit.py        # Tests unitarios y smoke tests de inferencia + SHAP
- ┣ 📜 app.py                       # Interfaz Streamlit, caché de recursos y conexión BigQuery
- ┣ 📜 credit_engine.py             # Lógica de negocio desacoplada (validación, OOD, EV, NLG)
+ ┃ ┗ 📜 test_smartcredit.py        # 12 casos de prueba (unitarios + smoke test .pkl y SHAP)
+ ┣ 📜 app.py                       # Interfaz Streamlit, caché, panel Admin FinOps y BigQuery
+ ┣ 📜 credit_engine.py             # Lógica de negocio pura (validación, OOD, EV, NLG, auditoría UTC)
  ┣ 📜 smartcredit_ml.py            # Script reproducible de entrenamiento del pipeline XGBoost
  ┣ 📜 smartcredit_model_landa.pkl  # Artefacto del pipeline entrenado
  ┣ 📜 credit_risk_dataset.csv      # Dataset histórico de riesgo crediticio
  ┣ 📜 pyproject.toml               # Configuración de Ruff y Pytest
- ┣ 📜 requirements.txt             # Dependencias del proyecto
+ ┣ 📜 requirements.txt             # Dependencias mínimas con versiones ML pineadas
+ ┣ 📜 .gitignore                   # Exclusión de cachés, secretos y archivos locales
  ┣ 📜 LICENSE                      # Licencia MIT
  ┗ 📜 README.md                    # Documentación técnica
 ```
@@ -73,7 +106,7 @@ El núcleo de la aplicación está estructurado como un **Pipeline *End-to-End**
 
 ### Opción A: Entorno de Producción (Cloud)
 
-La aplicación está desplegada y accesible públicamente. Las evaluaciones fuera del *Modo Simulación* persisten automáticamente en Google BigQuery para su auditoría en Looker Studio.
+La aplicación está desplegada en Streamlit Community Cloud. Las evaluaciones con **Modo Simulación desactivado** persisten automáticamente en Google BigQuery y se reflejan en Looker Studio.
 
 👉 **[Acceder a la Aplicación Web (Streamlit)](https://jml-smartcredit-ml.streamlit.app/)**
 
@@ -82,11 +115,11 @@ La aplicación está desplegada y accesible públicamente. Las evaluaciones fuer
 1. **Clonar el repositorio e ingresar a la carpeta:**
 
 ```bash
-git clone https://github.com/jlandaa/Smart-Credit-ML
+git clone [https://github.com/jlandaa/Smart-Credit-ML.git](https://github.com/jlandaa/Smart-Credit-ML.git)
 cd Smart-Credit-ML
 ```
 
-2. **Instalar las dependencias:**
+2. **Instalar las dependencias (Python 3.12):**
 
 ```bash
 pip install -r requirements.txt
@@ -98,11 +131,11 @@ pip install -r requirements.txt
 streamlit run app.py
 ```
 
-> **Nota:** Para habilitar la persistencia en Google BigQuery de forma local, configurá tus credenciales en `.streamlit/secrets.toml`. Si el archivo no está presente, la aplicación inicia igualmente sin errores y permite operar por completo en **Modo Simulación**.
+> **Nota:** Para habilitar la persistencia en Google BigQuery en local, configurá `.streamlit/secrets.toml`. Sin credenciales configuradas, la app inicia normalmente y permite operar por completo en **Modo Simulación**.
 
 ## 🧪 Calidad de Código y Testing
 
-El repositorio ejecuta validaciones automáticas en cada *push* y *pull request* a `main` mediante GitHub Actions (`ci.yml`). Para correr la misma suite en local:
+El workflow `.github/workflows/ci.yml` valida en cada *push* y *pull request* sobre `main` la calidad de código con **Ruff** y ejecuta **12 casos automatizados en Pytest** (8 funciones de prueba —incluidos 5 escenarios parametrizados de validación— más *smoke test* real de inferencia sobre `smartcredit_model_landa.pkl` y `SHAP`):
 
 ```bash
 ruff check .
@@ -112,6 +145,5 @@ pytest -v
 
 ---
 
-👨‍💻 **Juan Manuel Landa** — *Computer Engineer | Data & Analytics Engineer (BI & AI)* 
-
+👨‍💻 **Juan Manuel Landa** — *Computer Engineer | Data & Analytics Engineer (BI & AI)*  
 🔗 [LinkedIn](https://www.linkedin.com/in/juan-manuel-landa/) • 🌐 [Portfolio](https://juan-manuel-landa.netlify.app/) • ✉️ [Contacto](mailto:juanmanuel93@duck.com)
