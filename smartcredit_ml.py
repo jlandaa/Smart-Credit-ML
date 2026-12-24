@@ -47,8 +47,8 @@ def entrenar_modelo(
         stratify=y,
     )
 
-    numeric_features = X.select_dtypes(include=["int64", "float64"]).columns
-    categorical_features = X.select_dtypes(include=["object"]).columns
+    numeric_features = X.select_dtypes(include=["number"]).columns.tolist()
+    categorical_features = X.select_dtypes(exclude=["number"]).columns.tolist()
 
     numeric_transformer = Pipeline(
         steps=[
