@@ -1,3 +1,4 @@
+from datetime import UTC, datetime
 from datetime import datetime
 from pathlib import Path
 
@@ -97,7 +98,7 @@ def test_generar_reporte_narrativo_niveles_de_riesgo() -> None:
 
 def test_construir_registro_auditoria_esquema_bigquery() -> None:
     df = construir_input_df(40, 72000, 10, 15000, 12.0, "MEDICAL")
-    fecha_fija = datetime(2026, 11, 24, 18, 30, 0)
+    fecha_fija = datetime(2026, 11, 24, 18, 30, 0, tzinfo=UTC)
     registro = construir_registro_auditoria(df, 0.18, "Aprobado", fecha_evaluacion=fecha_fija)
 
     assert registro["fecha_evaluacion"] == fecha_fija
@@ -105,6 +106,11 @@ def test_construir_registro_auditoria_esquema_bigquery() -> None:
     assert registro["motivo"] == "MEDICAL"
     assert registro["decision_final"] == "Aprobado"
     assert registro["probabilidad_default"] == pytest.approx(0.18)
+
+    registro_default = construir_registro_auditoria(df, 0.18, "Aprobado")
+    fecha_generada = registro_default["fecha_evaluacion"]
+    assert isinstance(fecha_generada, datetime)
+    assert fecha_generada.tzinfo == UTC
 
 
 def test_modelo_pkl_inferencia_y_shap_smoke() -> None:
