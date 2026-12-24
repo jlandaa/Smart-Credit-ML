@@ -63,7 +63,7 @@ flowchart TB
 
 1. **Capa de Validación y Monitoreo (`credit_engine.py`):** Reglas de negocio duras (`validar_perfil_crediticio`) y alertas OOD por umbrales fijos del percentil 99 histórico (`detectar_alertas_ood`) antes de ejecutar la inferencia.
 2. **Pipeline de Preprocesamiento (`smartcredit_ml.py`):** `ColumnTransformer` + `Pipeline` de Scikit-Learn con `SimpleImputer(strategy="median")`, `StandardScaler` y `OneHotEncoder(handle_unknown="ignore")`, preservando valores nulos en el filtro de outliers para que el imputador actúe de forma consistente.
-3. **Motor Predictivo (`XGBoost`):** Clasificador entrenado con `scale_pos_weight=4` y dependencias pineadas (`xgboost==3.2.0`, `scikit-learn==1.6.1`, `joblib==1.5.3`) para garantizar reproducibilidad en inferencia.
+3. **Motor Predictivo (`XGBoost`):** Clasificador entrenado con `scale_pos_weight=4` (**ROC-AUC: `0.9099`** y **77% de *recall* en *Default*** sobre validación *hold-out* 80/20 estratificada de 6.515 casos) y dependencias pineadas (`xgboost==3.2.0`, `scikit-learn==1.6.1`, `joblib==1.5.3`) para garantizar reproducibilidad en inferencia.
 4. **Explicabilidad y Valor Esperado (XAI & NLG):** Gráficos de cascada con `shap.TreeExplainer` cacheado, cálculo de impacto financiero esperado en USD y motor determinista de lenguaje natural.
 5. **Interfaz, Seguridad y Persistencia (`app.py` + BigQuery):** App en Streamlit con degradación segura sin credenciales locales, persistencia en **Google BigQuery** (timestamps UTC) hacia **Looker Studio**, y panel Admin protegido con `hmac.compare_digest`, límite de lectura (`LIMIT 1000`), tope FinOps de **100 MB** (`maximumBytesBilled`) y confirmación explícita antes de vaciar la tabla.
 
