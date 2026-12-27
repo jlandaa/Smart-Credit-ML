@@ -86,8 +86,10 @@ flowchart TB
 
 ```text
 📦 Smart-Credit-ML
- ┣ 📂 .github/workflows
- ┃ ┗ 📜 ci.yml                     # Pipeline de CI (Ruff check/format + Pytest en Python 3.12)
+ ┣ 📂 .github
+ ┃ ┣ 📂 workflows
+ ┃ ┃ ┗ 📜 ci.yml                   # Pipeline de CI (Ruff check/format + Pytest en Python 3.12)
+ ┃ ┗ 📜 dependabot.yml             # Actualización mensual agrupada de GitHub Actions
  ┣ 📂 tests
  ┃ ┗ 📜 test_smartcredit.py        # 12 casos de prueba (unitarios + smoke test .pkl y SHAP)
  ┣ 📜 app.py                       # Interfaz Streamlit, caché, panel Admin FinOps y BigQuery
